@@ -2,7 +2,7 @@
 :root {
 	--bg: #000;
 	--panel: rgba(8, 12, 10, 0.72);
-	--panel-solid: #070b09;
+	--panel-solid: rgba(6, 10, 8, 0.8);
 	--line: rgba(0, 255, 102, 0.14);
 	--line-strong: rgba(0, 255, 102, 0.35);
 	--text: #e8f0ea;
@@ -28,7 +28,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 
 body {
 	margin: 0;
-	background: var(--bg);
+	background: transparent;
 	color: var(--text);
 	font-family: var(--font);
 	font-size: 16px;
@@ -132,16 +132,18 @@ b { color: #fff; font-weight: 700; }
 	overflow: hidden;
 	isolation: isolate;
 }
-#hero-canvas {
-	position: absolute;
+#scene {
+	position: fixed;
 	inset: 0;
-	width: 100%;
-	height: 100%;
-	z-index: -2;
+	width: 100vw;
+	height: 100vh;
+	z-index: 0;
+	pointer-events: none;
 	opacity: 0;
-	transition: opacity 1.6s ease;
+	transition: opacity 1.2s ease;
 }
-#hero-canvas.is-ready { opacity: 1; }
+#scene.is-ready { opacity: 1; }
+main, .footer { position: relative; z-index: 1; }
 .hero__veil {
 	position: absolute;
 	inset: 0;
@@ -435,4 +437,34 @@ b { color: #fff; font-weight: 700; }
 	*::before,
 	*::after { animation: none !important; transition: none !important; }
 	.caret { opacity: 1; }
+}
+
+/* ------------------------------------------------- 3D scene integration */
+.job,
+.skill,
+.edu,
+.contact {
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+}
+.hero__hint {
+	position: absolute;
+	right: clamp(16px, 4vw, 40px);
+	bottom: 22px;
+	margin: 0;
+	color: var(--muted);
+	font-size: 0.78rem;
+}
+@media (hover: none), (max-width: 899px), (prefers-reduced-motion: reduce) {
+	.hero__hint { display: none; }
+}
+/* wide screens: terminal on the left, planet on the right */
+@media (min-width: 900px) and (min-aspect-ratio: 23/20) {
+	.hero { justify-items: start; padding-left: clamp(40px, 7vw, 140px); }
+	.hero__term { width: min(100%, 640px); }
+	.hero__veil {
+		background:
+			linear-gradient(90deg, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.35) 45%, transparent 65%),
+			linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent 22%, transparent 80%, rgba(0, 0, 0, 0.6));
+	}
 }
