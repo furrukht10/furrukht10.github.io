@@ -1,4 +1,5 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 
 <head>
     <!-- Global site tag (gtag.js) - Google Analytics -->
@@ -10,28 +11,230 @@
 
         gtag('config', 'G-RMG6SRPQ1D');
     </script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Furrukh Tanveer</title>
-    <meta name="description" content="Hi! Welcome to my Portfolio Site!">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.4.2/jquery.min.js"></script>
-    <link rel="stylesheet" type="text/css" href="styles.css">
+    <meta name="description" content="Furrukh Tanveer, software engineer in Toronto building event-driven Spring Boot microservices, AI-first developer tooling and identity platforms.">
+    <meta name="theme-color" content="#000000">
+    <meta property="og:title" content="Furrukh Tanveer">
+    <meta property="og:description" content="Software engineer in Toronto. Spring Boot microservices, AI-first test tooling, IAM.">
+    <meta property="og:url" content="https://furrukhtanveer.net/">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000'/%3E%3Ctext x='5' y='23' font-family='monospace' font-size='18' fill='%2300ff66'%3E%3E_%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+    <script type="module" src="assets/js/hero.js"></script>
 </head>
 
 <body>
-    <script src="script.js">
-    </script>
+    <a class="skip" href="#experience">Skip to content</a>
+    <canvas id="scene" aria-hidden="true"></canvas>
 
-    <!-- -------------------------------------------------- BOX + NAV -------------- -->
+    <header class="nav" id="top">
+        <a class="nav__brand" href="#top" aria-label="Back to top"><span class="g">~/</span>furrukh<span class="caret" aria-hidden="true"></span></a>
+        <nav aria-label="Sections">
+            <ul class="nav__links">
+                <li><a href="#experience">experience</a></li>
+                <li><a href="#skills">skills</a></li>
+                <li><a href="#education">education</a></li>
+                <li><a href="#contact">contact</a></li>
+                <li><a class="nav__resume" href="assets/Resume.pdf" target="_blank" rel="noopener">resume.pdf</a></li>
+            </ul>
+        </nav>
+    </header>
 
-    <div class="box">
-        <div id="console"></div>
+    <main>
+        <!-- ------------------------------------------------------------ HERO -->
+        <section class="hero" aria-labelledby="hero-name">
+            <div class="hero__veil" aria-hidden="true"></div>
+            <p class="hero__hint" aria-hidden="true"><span class="g">$</span> move your cursor · click anywhere</p>
 
+            <div class="term hero__term">
+                <div class="term__bar" aria-hidden="true">
+                    <span class="dot dot--r"></span><span class="dot dot--y"></span><span class="dot dot--g"></span>
+                    <span class="term__title">furrukh@portfolio: ~</span>
+                </div>
+                <div class="term__body">
+                    <p class="prompt"><span class="g">furrukh@portfolio</span>:<span class="c">~</span>$ <span class="cmd" data-type="whoami">whoami</span></p>
+                    <h1 id="hero-name" class="hero__name reveal-line">Furrukh Tanveer</h1>
+                    <p class="prompt reveal-line"><span class="g">furrukh@portfolio</span>:<span class="c">~</span>$ <span class="cmd" data-type="cat role.txt">cat role.txt</span></p>
+                    <p class="hero__role reveal-line">Associate Software Engineer <span class="p">@OMERS</span> <span class="muted">· Toronto, ON</span></p>
+                    <p class="hero__summary reveal-line">
+                        I build event-driven <span class="c">Spring Boot</span> microservices, AI-first developer tooling
+                        and identity platforms, turning legacy workflows into fast, single-transaction systems.
+                        <span class="c">Computer Science</span> graduate of <span class="c">Toronto Metropolitan University</span>.
+                    </p>
+                    <div class="hero__actions reveal-line">
+                        <a class="btn btn--primary" href="#experience">./experience</a>
+                        <a class="btn" href="assets/Resume.pdf" target="_blank" rel="noopener">view resume</a>
+                        <a class="btn" href="#contact">get in touch</a>
+                    </div>
+                    <p class="prompt reveal-line"><span class="g">furrukh@portfolio</span>:<span class="c">~</span>$ <span class="caret" aria-hidden="true"></span></p>
+                </div>
+            </div>
 
-    </div>
+            <a class="hero__scroll" href="#experience" aria-label="Scroll to experience"><span>scroll</span></a>
+        </section>
 
+        <!-- ------------------------------------------------------- EXPERIENCE -->
+        <section class="section" id="experience" aria-labelledby="experience-h">
+            <p class="prompt section__prompt"><span class="g">furrukh@portfolio</span>:<span class="c">~</span>$ cat experience.txt</p>
+            <h2 id="experience-h" class="section__title">Experience</h2>
 
+            <ol class="timeline">
+                <li class="job reveal">
+                    <div class="job__head">
+                        <h3><span class="p">OMERS</span></h3>
+                        <span class="job__meta">Toronto, ON</span>
+                    </div>
+                    <div class="role">
+                        <div class="role__head">
+                            <h4>Associate Software Engineer</h4>
+                            <span class="role__date">Mar 2026 – Present</span>
+                        </div>
+                        <ul>
+                            <li>Modernized <b>15+ workflows</b> used daily by 150+ specialists, moving a legacy PowerBuilder monolith to event-driven Spring Boot microservices that make complex processes single transactions, saving weeks of manual work.</li>
+                            <li>Architected a Java-based, <b>AI-first test orchestration platform</b> with a CLI that lets coding agents author and run end-to-end tests across 35+ workflows, running 200+ tests in parallel, replacing a 3-day manual regression cycle and cutting test authoring from 2 days to <b>30 minutes</b>.</li>
+                            <li>Built the <b>IAM layer for 3 OMERS platforms</b>: a Spring Boot service integrating PingFederate via OAuth 2.0/OIDC for provisioning, group management, RBAC and MFA enrollment.</li>
+                            <li>Built a Quartz-based scheduling service that triggers <b>100+ time-based workflows</b> weekly by publishing encrypted events to Google Cloud Pub/Sub, with job state persisted in PostgreSQL.</li>
+                            <li>Migrated <b>30+ microservices</b> from Java 17 to 25 and Spring Boot 3 to 4, moving messaging from Kafka to Pub/Sub in 1 month with a reusable GitHub Copilot agent skill that automated upgrades, deployments and testing.</li>
+                        </ul>
+                    </div>
+                    <div class="role">
+                        <div class="role__head">
+                            <h4>Software Engineer Intern</h4>
+                            <span class="role__date">May 2025 – Mar 2026</span>
+                        </div>
+                        <ul>
+                            <li>Built a full-stack <b>pension transfer portal</b> (Next.js, React, TypeScript) backed by event-driven Spring Boot microservices, designed to cut paper transfers from 1 year to under 30 days for <b>500,000+ members</b>.</li>
+                            <li>Hardened enterprise microservices for production: fixed 10+ Snyk vulnerabilities, wrote 100+ JUnit tests for 80%+ SonarQube coverage, and built 3+ Datadog dashboards.</li>
+                        </ul>
+                    </div>
+                    <ul class="tags" aria-label="Stack">
+                        <li>Java</li><li>Spring Boot</li><li>Pub/Sub</li><li>PostgreSQL</li><li>Next.js</li><li>PingFederate</li>
+                    </ul>
+                </li>
 
+                <li class="job reveal">
+                    <div class="job__head">
+                        <h3><span class="p">OPTrust</span></h3>
+                        <span class="job__meta">Toronto, ON</span>
+                    </div>
+                    <div class="role">
+                        <div class="role__head">
+                            <h4>Software Developer Intern</h4>
+                            <span class="role__date">May 2024 – Dec 2024</span>
+                        </div>
+                        <ul>
+                            <li>Engineered a Python and PowerShell ingestion pipeline that parses, validates and loads 30+ source files daily, with schema validation and automated retries, cutting manual intake effort by <b>60%</b>.</li>
+                            <li>Built a <b>RAG assistant</b> on Azure OpenAI and Azure AI Search, fine-tuning GPT-3.5 Turbo on 300+ curated examples and cutting research time by <b>40%</b>.</li>
+                        </ul>
+                    </div>
+                    <ul class="tags" aria-label="Stack">
+                        <li>Python</li><li>PowerShell</li><li>Azure OpenAI</li><li>AI Search</li>
+                    </ul>
+                </li>
 
-    </script>
+                <li class="job reveal">
+                    <div class="job__head">
+                        <h3><span class="p">Ontario Public Service</span></h3>
+                        <span class="job__meta">Toronto, ON</span>
+                    </div>
+                    <div class="role">
+                        <div class="role__head">
+                            <h4>Software Developer Intern</h4>
+                            <span class="role__date">May 2023 – Aug 2023</span>
+                        </div>
+                        <ul>
+                            <li>Fixed 3 <b>SQL injection</b> vulnerabilities in legacy code, rebuilding 4 Go REST APIs on parameterized queries.</li>
+                            <li>Remediated 20+ accessibility defects in a Vue.js frontend used across <b>29 Ontario ministries</b>, bringing it to WCAG 2.0 AA and AODA compliance.</li>
+                        </ul>
+                    </div>
+                    <ul class="tags" aria-label="Stack">
+                        <li>Go</li><li>Vue.js</li><li>SQL</li><li>WCAG</li>
+                    </ul>
+                </li>
+
+                <li class="job reveal">
+                    <div class="job__head">
+                        <h3><span class="p">Loblaw Companies Limited</span></h3>
+                        <span class="job__meta">Brampton, ON</span>
+                    </div>
+                    <div class="role">
+                        <div class="role__head">
+                            <h4>Software Engineer Intern</h4>
+                            <span class="role__date">May 2022 – May 2023</span>
+                        </div>
+                        <ul>
+                            <li>Built a Java and Spring Boot monitoring service measuring Oracle GoldenGate replication latency across 40+ tables, cutting lag detection from hours to <b>under 5 minutes</b>.</li>
+                            <li>Built a Python replication service syncing MySQL, MongoDB and PostgreSQL into Oracle, with an idempotent REST upsert endpoint that batches <b>10,000+ records in under 2 seconds</b>.</li>
+                        </ul>
+                    </div>
+                    <ul class="tags" aria-label="Stack">
+                        <li>Java</li><li>Spring Boot</li><li>Oracle</li><li>Python</li><li>MongoDB</li>
+                    </ul>
+                </li>
+            </ol>
+        </section>
+
+        <!-- ----------------------------------------------------------- SKILLS -->
+        <section class="section" id="skills" aria-labelledby="skills-h">
+            <p class="prompt section__prompt"><span class="g">furrukh@portfolio</span>:<span class="c">~</span>$ cat skills.txt</p>
+            <h2 id="skills-h" class="section__title">Skills</h2>
+
+            <div class="skills">
+                <div class="skill reveal">
+                    <h3>Languages</h3>
+                    <ul class="tags"><li>Java</li><li>Python</li><li>TypeScript</li><li>JavaScript</li><li>SQL</li><li>Go</li><li>Bash</li><li>PowerShell</li></ul>
+                </div>
+                <div class="skill reveal">
+                    <h3>Frameworks</h3>
+                    <ul class="tags"><li>Spring Boot</li><li>React.js</li><li>Next.js</li><li>Node.js</li><li>Express.js</li><li>Vue.js</li><li>Prisma</li><li>Quartz</li></ul>
+                </div>
+                <div class="skill reveal">
+                    <h3>Databases &amp; Cloud</h3>
+                    <ul class="tags"><li>PostgreSQL</li><li>Oracle</li><li>MySQL</li><li>MongoDB</li><li>GCP</li><li>AWS</li><li>Azure OpenAI</li><li>Azure AI Search</li></ul>
+                </div>
+                <div class="skill reveal">
+                    <h3>Messaging &amp; Tools</h3>
+                    <ul class="tags"><li>Kafka</li><li>Google Cloud Pub/Sub</li><li>Apache Camel</li><li>PingFederate</li><li>Liquibase</li><li>Gradle</li></ul>
+                </div>
+                <div class="skill reveal">
+                    <h3>DevOps &amp; Observability</h3>
+                    <ul class="tags"><li>Docker</li><li>Kubernetes</li><li>OpenShift</li><li>Jenkins</li><li>Datadog</li><li>Splunk</li><li>Snyk</li><li>SonarQube</li></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- -------------------------------------------------------- EDUCATION -->
+        <section class="section" id="education" aria-labelledby="education-h">
+            <p class="prompt section__prompt"><span class="g">furrukh@portfolio</span>:<span class="c">~</span>$ cat education.txt</p>
+            <h2 id="education-h" class="section__title">Education</h2>
+            <div class="edu reveal">
+                <div>
+                    <h3><span class="c">Toronto Metropolitan University</span></h3>
+                    <p>Bachelor of Science in Computer Science</p>
+                </div>
+                <span class="role__date">June 2025</span>
+            </div>
+        </section>
+
+        <!-- ---------------------------------------------------------- CONTACT -->
+        <section class="section" id="contact" aria-labelledby="contact-h">
+            <p class="prompt section__prompt"><span class="g">furrukh@portfolio</span>:<span class="c">~</span>$ cat contact.txt</p>
+            <h2 id="contact-h" class="section__title">Contact</h2>
+            <p class="contact__lead reveal">Open to conversations about backend systems, developer tooling and applied AI. The fastest way to reach me is email.</p>
+            <ul class="contact reveal">
+                <li><span class="k">email</span><a href="mailto:furrukht10@gmail.com">furrukht10@gmail.com</a></li>
+                <li><span class="k">linkedin</span><a href="https://www.linkedin.com/in/furrukhtanveer/" target="_blank" rel="noopener">linkedin.com/in/furrukhtanveer</a></li>
+                <li><span class="k">github</span><a href="https://github.com/furrukht10" target="_blank" rel="noopener">github.com/furrukht10</a></li>
+                <li><span class="k">resume</span><a class="y" href="assets/Resume.pdf" target="_blank" rel="noopener">Resume.pdf</a></li>
+            </ul>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p><span class="g">furrukh@portfolio</span>:<span class="c">~</span>$ exit <span class="muted">· © <span id="year">2026</span> Furrukh Tanveer</span></p>
+    </footer>
 </body>
 
 </html>
