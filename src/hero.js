@@ -1,7 +1,7 @@
 // "Particle OS": one fixed WebGL scene behind the whole page. ~14k glowing
-// points assemble from a chaotic cloud into a ringed planet (hero), then morph
-// as you scroll: a DNA double helix (experience), a torus knot (skills), and
-// finally a spiral galaxy (contact). The pointer pushes particles away and a
+// points assemble from a chaotic cloud into a circuit chip with pulsing traces
+// (hero), then morph as you scroll: a column of binary digits (experience), a
+// torus knot (skills), and finally a spiral galaxy (contact). The pointer pushes particles away and a
 // click sends out a shockwave.
 // Built into assets/js/hero.js with esbuild (see README).
 import {
@@ -61,65 +61,131 @@ function chaos(n, r) {
   return a;
 }
 
-// Ringed planet: Fibonacci sphere + a tilted, banded ring.
-function planet(n, r, meta) {
+// Circuit chip: a square die lying flat with a grid etched on top, pins on
+// all four sides, and PCB traces fanning out to round vias. flow[] holds each
+// trace point's position along its trace (0 → 1) so the shader can send
+// pulses of "current" outward; -1 marks points that aren't on a trace.
+function chip(n, r, meta, flow) {
   const a = new Float32Array(n * 3);
-  const sphereN = Math.floor(n * 0.62);
-  const golden = Math.PI * (3 - Math.sqrt(5));
-  const tilt = 0.42, cosT = Math.cos(tilt), sinT = Math.sin(tilt);
+  const D = 1.8, H = 0.32, pinsPerSide = 8, pinLen = 0.35;
+  // trace paths: out from the pin, a 45° jog, then out again to a via
+  const traces = [];
+  for (let side = 0; side < 4; side++) {
+    const ang = side * (Math.PI / 2);
+    const ox = Math.cos(ang), oz = Math.sin(ang); // outward
+    const tx = -oz, tz = ox; // along the edge
+    for (let k = 0; k < pinsPerSide; k++) {
+      const u = ((k + 0.5) / pinsPerSide - 0.5) * 2 * D * 0.86;
+      const sx = ox * (D + pinLen) + tx * u, sz = oz * (D + pinLen) + tz * u;
+      const l1 = 0.2 + r() * 0.5;
+      const jog = (u >= 0 ? 1 : -1) * (0.2 + r() * 0.5);
+      const l3 = 0.2 + r() * 0.8;
+      const p1 = [sx + ox * l1, sz + oz * l1];
+      const p2 = [p1[0] + ox * Math.abs(jog) + tx * jog, p1[1] + oz * Math.abs(jog) + tz * jog];
+      const p3 = [p2[0] + ox * l3, p2[1] + oz * l3];
+      const pts = [[sx, sz], p1, p2, p3];
+      const lens = [];
+      let total = 0;
+      for (let j = 1; j < pts.length; j++) {
+        const l = Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]);
+        lens.push(l); total += l;
+      }
+      traces.push({ pts, lens, total, pin: [ox, oz, tx, tz, u] });
+    }
+  }
   for (let i = 0; i < n; i++) {
     let x, y, z;
-    if (i < sphereN) {
-      const yy = 1 - (i / (sphereN - 1)) * 2;
-      const rr = Math.sqrt(1 - yy * yy);
-      const th = golden * i;
-      const R = 2.6 + (r() - 0.5) * 0.05;
-      x = Math.cos(th) * rr * R; y = yy * R; z = Math.sin(th) * rr * R;
+    flow[i] = -1;
+    const k = r();
+    if (k < 0.1) {
+      // die outline: top and bottom square edges plus corner posts
+      const e = r();
+      if (e < 0.85) {
+        const side = Math.floor(r() * 4), t = (r() * 2 - 1) * D;
+        const top = r() < 0.6;
+        x = side < 2 ? t : (side === 2 ? D : -D);
+        z = side < 2 ? (side === 0 ? D : -D) : t;
+        y = top ? H : -H;
+      } else {
+        x = r() < 0.5 ? D : -D; z = r() < 0.5 ? D : -D; y = (r() * 2 - 1) * H;
+      }
       meta[i] = 0;
-    } else {
-      const band = r();
-      const R = band < 0.7 ? 3.6 + r() * 1.1 : 5.0 + r() * 0.35;
-      const th = r() * TAU;
-      const rx = Math.cos(th) * R, rz = Math.sin(th) * R, ry = (r() - 0.5) * 0.06;
-      x = rx; y = ry * cosT - rz * sinT; z = ry * sinT + rz * cosT;
+    } else if (k < 0.27) {
+      // etched grid on the top face, with a brighter inner core square
+      const lines = 7, t = (r() * 2 - 1) * D * 0.9;
+      const g = ((Math.floor(r() * lines) + 0.5) / lines - 0.5) * 2 * D * 0.9;
+      if (r() < 0.5) { x = t; z = g; } else { x = g; z = t; }
+      if (r() < 0.25) { const c = D * 0.45; x = (r() * 2 - 1) * c; z = r() < 0.5 ? c : -c; if (r() < 0.5) { const tmp = x; x = z; z = tmp; } }
+      y = H;
+      meta[i] = 0.5;
+    } else if (k < 0.37) {
+      // pins
+      const tr = traces[Math.floor(r() * traces.length)];
+      const [ox, oz, tx, tz, u] = tr.pin;
+      const d = D + r() * pinLen, w = (r() - 0.5) * 0.12;
+      x = ox * d + tx * (u + w); z = oz * d + tz * (u + w); y = (r() - 0.5) * 0.05;
       meta[i] = 1;
+    } else if (k < 0.9) {
+      // traces
+      const tr = traces[Math.floor(r() * traces.length)];
+      let s = r() * tr.total, j = 0;
+      while (j < tr.lens.length - 1 && s > tr.lens[j]) { s -= tr.lens[j]; j++; }
+      const f = Math.min(1, s / tr.lens[j]);
+      const p0 = tr.pts[j], p1 = tr.pts[j + 1];
+      x = p0[0] + (p1[0] - p0[0]) * f + (r() - 0.5) * 0.04;
+      z = p0[1] + (p1[1] - p0[1]) * f + (r() - 0.5) * 0.04;
+      y = (r() - 0.5) * 0.04;
+      let done = 0;
+      for (let q = 0; q < j; q++) done += tr.lens[q];
+      flow[i] = (done + s) / tr.total;
+      meta[i] = 2;
+    } else {
+      // vias: small rings at the end of each trace
+      const tr = traces[Math.floor(r() * traces.length)];
+      const end = tr.pts[tr.pts.length - 1];
+      const th = r() * TAU, rad = 0.13 + (r() - 0.5) * 0.03;
+      x = end[0] + Math.cos(th) * rad; z = end[1] + Math.sin(th) * rad; y = 0;
+      meta[i] = 3;
     }
     a[i * 3] = x; a[i * 3 + 1] = y; a[i * 3 + 2] = z;
   }
   return a;
 }
 
-// DNA double helix with rungs, standing upright.
-function helix(n, r, meta) {
+// Binary column: rows of 0 and 1 glyphs wrapped around an upright cylinder.
+// meta: 0 for a "0" digit, 1 for a "1".
+// "1" strokes in a unit cell: stem, flag, base. "0" is an ellipse.
+const ONE = [[[0, -0.5], [0, 0.5]], [[0, 0.5], [-0.2, 0.32]], [[-0.2, -0.5], [0.2, -0.5]]];
+function glyphPoint(bit, r) {
+  if (bit === 0) {
+    const th = r() * TAU;
+    return [Math.cos(th) * 0.28, Math.sin(th) * 0.5];
+  }
+  // pick a stroke weighted by length (1.0, 0.27, 0.4)
+  const k = r() * 1.67;
+  const seg = k < 1 ? ONE[0] : k < 1.27 ? ONE[1] : ONE[2];
+  const t = r();
+  return [seg[0][0] + (seg[1][0] - seg[0][0]) * t, seg[0][1] + (seg[1][1] - seg[0][1]) * t];
+}
+function binary(n, r, meta) {
   const a = new Float32Array(n * 3);
-  const H = 13, turns = 3.2, R = 1.9;
+  const H = 13, R = 1.9, rows = 16, cols = 16;
+  const glyphH = 0.52, glyphW = 0.5;
+  const bits = [];
+  for (let c = 0; c < rows * cols; c++) bits.push(r() < 0.5 ? 0 : 1);
   for (let i = 0; i < n; i++) {
-    const t = r();
-    const ang = t * turns * TAU;
-    const y = (t - 0.5) * H;
-    const k = r();
-    let x, z;
-    if (k < 0.78) {
-      const strand = k < 0.39 ? 0 : 1;
-      const ph = ang + strand * Math.PI;
-      const jitter = 0.12;
-      x = Math.cos(ph) * R + (r() - 0.5) * jitter;
-      z = Math.sin(ph) * R + (r() - 0.5) * jitter;
-      meta[i] = strand; // 0 green strand, 1 pink strand
-    } else {
-      // rung: only at discrete steps
-      const steps = 46;
-      const tt = Math.round(t * steps) / steps;
-      const aa = tt * turns * TAU;
-      const s = r() * 2 - 1;
-      x = Math.cos(aa) * R * s;
-      z = Math.sin(aa) * R * s;
-      a[i * 3 + 1] = (tt - 0.5) * H;
-      meta[i] = 2;
-      a[i * 3] = x; a[i * 3 + 2] = z;
-      continue;
-    }
-    a[i * 3] = x; a[i * 3 + 1] = y; a[i * 3 + 2] = z;
+    const cell = Math.floor(r() * rows * cols);
+    const row = Math.floor(cell / cols), col = cell % cols;
+    const bit = bits[cell];
+    const [gx, gy] = glyphPoint(bit, r);
+    // stagger alternate rows half a column, like a scrolling drum
+    const th = ((col + (row % 2) * 0.5) / cols) * TAU + (gx * glyphW) / R;
+    const y = ((row + 0.5) / rows - 0.5) * H + gy * glyphH;
+    const rr = R + (r() - 0.5) * 0.05;
+    a[i * 3] = Math.cos(th) * rr;
+    a[i * 3 + 1] = y;
+    a[i * 3 + 2] = Math.sin(th) * rr;
+    meta[i] = bit;
   }
   return a;
 }
@@ -189,6 +255,7 @@ function init() {
   const N = small ? 7000 : 14000;
   const r = rand(7);
   const meta = new Float32Array(N);
+  const flow = new Float32Array(N);
   const helixMeta = new Float32Array(N);
   const galaxyMeta = new Float32Array(N);
   const seeds = new Float32Array(N);
@@ -196,14 +263,15 @@ function init() {
 
   const geo = new BufferGeometry();
   geo.setAttribute('position', new BufferAttribute(chaos(N, r), 3));
-  geo.setAttribute('aPlanet', new BufferAttribute(planet(N, r, meta), 3));
-  geo.setAttribute('aHelix', new BufferAttribute(helix(N, r, helixMeta), 3));
+  geo.setAttribute('aPlanet', new BufferAttribute(chip(N, r, meta, flow), 3));
+  geo.setAttribute('aHelix', new BufferAttribute(binary(N, r, helixMeta), 3));
   geo.setAttribute('aKnot', new BufferAttribute(knot(N, r), 3));
   geo.setAttribute('aGalaxy', new BufferAttribute(galaxy(N, r, galaxyMeta), 3));
   geo.setAttribute('aGal', new BufferAttribute(galaxyMeta, 1));
   geo.setAttribute('aSeed', new BufferAttribute(seeds, 1));
   geo.setAttribute('aRing', new BufferAttribute(meta, 1));
   geo.setAttribute('aStrand', new BufferAttribute(helixMeta, 1));
+  geo.setAttribute('aFlow', new BufferAttribute(flow, 1));
 
   const uniforms = {
     uTime: { value: 0 },
@@ -228,8 +296,8 @@ function init() {
       uniform float uTime, uStage, uPixelRatio, uPulseTime, uSize;
       uniform vec3 uMouse, uPulseOrigin;
       attribute vec3 aPlanet, aHelix, aKnot, aGalaxy;
-      attribute float aSeed, aRing, aStrand, aGal;
-      varying float vSeed, vRing, vStrand, vGlow, vDepth, vGal;
+      attribute float aSeed, aRing, aStrand, aGal, aFlow;
+      varying float vSeed, vRing, vStrand, vGlow, vDepth, vGal, vSpark;
 
       float ease(float x) {
         // stagger by seed so the morph ripples through the swarm
@@ -270,6 +338,16 @@ function init() {
         vGlow += wave * 2.0;
 
         vec4 mv = viewMatrix * world;
+        // chip: pulses of current running out along each trace
+        float onChip = clamp(1.0 - abs(uStage - 1.0) * 1.5, 0.0, 1.0);
+        float ph = fract(aFlow * 1.6 - uTime * 0.45 + fract(aSeed * 7.0) * 0.15);
+        vSpark = step(0.0, aFlow) * smoothstep(0.82, 1.0, ph) * onChip;
+        // binary column: a scan line sweeping upward
+        float onBin = clamp(1.0 - abs(uStage - 2.0) * 1.5, 0.0, 1.0);
+        float scan = fract(aHelix.y / 13.0 + 0.5 - uTime * 0.12);
+        vSpark += exp(-pow((scan - 0.5) * 18.0, 2.0)) * onBin;
+        vGlow += vSpark * 0.35;
+
         vSeed = aSeed; vRing = aRing; vStrand = aStrand; vGal = aGal;
         vDepth = smoothstep(-24.0, -6.0, mv.z);
         gl_PointSize = uSize * (1.3 + aSeed * 2.2 + vGlow * 2.0) * uPixelRatio * (13.0 / -mv.z);
@@ -279,7 +357,7 @@ function init() {
     fragmentShader: /* glsl */ `
       uniform float uStage;
       uniform vec3 uGreen, uCyan, uPink, uYellow;
-      varying float vSeed, vRing, vStrand, vGlow, vDepth, vGal;
+      varying float vSeed, vRing, vStrand, vGlow, vDepth, vGal, vSpark;
       void main() {
         vec2 c = gl_PointCoord - 0.5;
         float r = length(c);
@@ -287,9 +365,15 @@ function init() {
 
         // palette per shape, blended by stage
         vec3 cChaos  = mix(uGreen, uCyan, vSeed);
-        vec3 cPlanet = mix(mix(uGreen, uCyan, vSeed * 0.8), uCyan, vRing * 0.7);
-        cPlanet = mix(cPlanet, uPink, step(0.985, vSeed));
-        vec3 cHelix  = vStrand < 0.5 ? uGreen : (vStrand < 1.5 ? uPink : mix(uCyan, uGreen, vSeed));
+        // chip: die cyan, etched grid green, pins yellow, traces green→cyan, vias pink
+        vec3 cPlanet = vRing < 0.25 ? uCyan
+          : vRing < 0.75 ? uGreen
+          : vRing < 1.5 ? uYellow
+          : vRing < 2.5 ? mix(uGreen, uCyan, vSeed * 0.6)
+          : uPink;
+        // binary: ones green, zeros cyan, the odd pink bit
+        vec3 cHelix  = vStrand < 0.5 ? uCyan : uGreen;
+        cHelix = mix(cHelix, uPink, step(0.985, vSeed));
         vec3 cKnot   = mix(uCyan, uGreen, vSeed);
         cKnot = mix(cKnot, uPink, step(0.97, vSeed));
         vec3 cGal    = mix(mix(vec3(1.0, 0.97, 0.8), uYellow, 0.3), mix(uGreen, uCyan, vSeed), smoothstep(0.0, 0.4, vGal));
@@ -301,6 +385,7 @@ function init() {
         col = mix(col, cKnot,   clamp(uStage - 2.0, 0.0, 1.0));
         col = mix(col, cGal,    clamp(uStage - 3.0, 0.0, 1.0));
         col = mix(col, vec3(1.0), clamp(vGlow * 0.5, 0.0, 0.7));
+        col = mix(col, vec3(1.0, 1.0, 0.85), clamp(vSpark, 0.0, 0.8));
 
         float core = 1.0 - smoothstep(0.0, 0.5, r);
         float a = pow(core, 1.6) * (0.35 + vDepth * 0.65);
@@ -376,7 +461,7 @@ function init() {
   const offset = new Vector3();
   let targetScale = 1;
   let stage = 0;
-  let intro = 0; // 0 → 1 over the first seconds: chaos assembling into the planet
+  let intro = 0; // 0 → 1 over the first seconds: chaos assembling into the chip
   let running = false;
   let last = performance.now();
   let elapsed = 0;
@@ -392,7 +477,7 @@ function init() {
     if (s > 3.5) return offset.set(0, -1.4, -5); // galaxy: big, centred, behind the text
     if (!wide) return s < 1.5 ? offset.set(1.6, 3.4, -3.5) : offset.set(0, 0, -5);
     if (s < 1.5) return offset.set(4.6, 0.2, 0);
-    // helix and knot sit in the right-hand margin when there's room
+    // binary column and knot sit in the right-hand margin when there's room
     const z = -2.5;
     if (margin > 200) {
       // fit the shape (radius ~2-3.5 units) inside the margin
@@ -419,7 +504,7 @@ function init() {
     group.position.lerp(offset, Math.min(1, dt * 2));
     group.scale.setScalar(group.scale.x + (targetScale - group.scale.x) * Math.min(1, dt * 2));
     group.rotation.y += dt * (stage > 3.5 ? 0.05 : 0.12);
-    group.rotation.x += ((stage < 1.5 ? 0.18 : stage > 3.5 ? 0.5 : 0) + tilt.y * 0.25 - group.rotation.x) * Math.min(1, dt * 2);
+    group.rotation.x += ((stage < 1.5 ? 0.72 : stage > 3.5 ? 0.5 : 0) + tilt.y * 0.25 - group.rotation.x) * Math.min(1, dt * 2);
     group.rotation.z += (tilt.x * -0.12 - group.rotation.z) * Math.min(1, dt * 2);
     renderer.render(scene, camera);
   }
@@ -433,12 +518,12 @@ function init() {
   }
 
   function renderStill() {
-    // Reduced motion: show the assembled planet, no morphing or spin.
+    // Reduced motion: show the assembled chip, no morphing or spin.
     uniforms.uStage.value = 1;
     uniforms.uTime.value = 0;
     targetOffset(1);
     group.position.copy(offset);
-    group.rotation.set(0.18, 0.6, 0);
+    group.rotation.set(0.72, 0.6, 0);
     renderer.render(scene, camera);
   }
 
