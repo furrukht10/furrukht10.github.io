@@ -64,7 +64,7 @@
   }
   function show(el) { el.classList.add('is-shown'); }
 
-  // Sequence: type whoami → name; type cat role.txt → role, summary, actions, prompt.
+  // Sequence: type whoami → name; type cat highlights.txt → tagline, highlights, actions, prompt.
   setTimeout(function () {
     type(cmds[0], cmds[0].getAttribute('data-type'), function () {
       show(lines[0]);
